@@ -5,6 +5,7 @@ import { GameContext } from "./GameContext";
 import { SecretHitlerContext } from "./SecretHitlerContext";
 import styled from "styled-components";
 import { COLORS } from "../styles/colors";
+import posthog from 'posthog-js';
 
 enum VoteState {
     VoteForPresident = "VoteForPresident",
@@ -28,6 +29,7 @@ export function VoteContainer({candidate}: {candidate: string}) {
             'lobbyId': lobbyId,
             'vote': event.target.vote.value
         })
+        posthog.capture('president_vote_cast', { lobby_id: lobbyId, vote: event.target.vote.value })
         setVote(event.target.vote.value)
         setVoteState(VoteState.VoteWait)
     }
