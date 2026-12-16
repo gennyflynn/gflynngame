@@ -4,6 +4,8 @@ import { SocketContext } from "./SocketContext";
 import styled from "styled-components";
 import { COLORS } from "../styles/colors";
 import { SecretHitlerContext } from "./SecretHitlerContext";
+import posthog from 'posthog-js';
+import { posthogLog } from '../posthogLogger';
 
 export default function Lobby() {
     const { lobbyId, usersInLobby, isGameCreator, name, setUsersInLobby, setInGame } = useContext(GameContext);
@@ -11,6 +13,8 @@ export default function Lobby() {
     const {setChancellor, setPartyMembership, setRole, setHitler, setFascists} = useContext(SecretHitlerContext);
 
     function startGame(){
+        posthog.capture('game_started', { lobby_id: lobbyId, player_count: usersInLobby.length })
+        posthogLog.info('game start requested', { lobby_id: lobbyId, player_count: usersInLobby.length })
         socket.emit("game/start", socket.id, {'lobbyId': lobbyId})
     }
 

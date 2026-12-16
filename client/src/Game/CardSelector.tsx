@@ -6,6 +6,7 @@ import styled from "styled-components";
 import { PartyMembership } from "./SecretHitler";
 // import { COLORS } from "../styles/colors";
 import { GameState } from "./SecretHitler";
+import posthog from 'posthog-js';
 
 enum SelectorState {
     ChancellorDiscard = "ChancellorDiscard",
@@ -35,6 +36,7 @@ export function CardSelector() {
         event.preventDefault()
         const cardIdx = event.target.card.value
 
+        posthog.capture('policy_discarded', { lobby_id: lobbyId, discarded_card: cards[cardIdx] })
         cards.splice(cardIdx, 1)
         socket.emit(
             "game/chancellor/cards/discard", 
@@ -51,6 +53,7 @@ export function CardSelector() {
         event.preventDefault()
         const cardIdx = event.target.card.value
 
+        posthog.capture('policy_passed', { lobby_id: lobbyId, card: cards[cardIdx] })
         socket.emit("game/president/cards/pass", socket.id, {'lobbyId': lobbyId, "card": cards[cardIdx]})
 
         console.log(cards[event.target.card.value])

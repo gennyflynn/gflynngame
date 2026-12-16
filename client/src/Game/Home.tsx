@@ -2,6 +2,8 @@ import React, { useContext, useState, useEffect } from "react";
 import styled from "styled-components";
 import { SocketContext } from './SocketContext';
 import { GameContext } from "./GameContext";
+import posthog from 'posthog-js';
+import { posthogLog } from '../posthogLogger';
 
 export type LobbyType = {
     lobbyId: string,
@@ -26,11 +28,15 @@ export default function Home() {
 
     useEffect(() => {
         socket.on("lobby/join/success", (data) => {
+            posthog.capture('lobby_joined', { lobby_id: data.lobbyId, player_count: data.usersInRoom?.length })
+            posthogLog.info('lobby joined', { lobby_id: data.lobbyId, player_count: data.usersInRoom?.length })
             setUsersInLobby(data.usersInRoom)
             // console.log(data.lobbyId)
             setLobbyId(data.lobbyId)            
         })
         socket.on("lobby/create/success", (data) => {
+            posthog.capture('lobby_created', { lobby_id: data.lobbyId })
+            posthogLog.info('lobby created', { lobby_id: data.lobbyId })
             setUsersInLobby([name])
             setLobbyId(data.lobbyId)
             // console.log(data.lobbyId)

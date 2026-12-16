@@ -8,6 +8,7 @@ import styled from "styled-components";
 import { VoteContainer } from "./Vote";
 import { GameState, PartyMembership } from "./SecretHitler";
 import { CardSelector } from "./CardSelector";
+import posthog from 'posthog-js';
 
 
 
@@ -23,6 +24,7 @@ export default function Game(){
             'lobbyId': lobbyId,
             'presidentialCandidate': event.target.presidentSelect.value
         })
+        posthog.capture('president_nominated', { lobby_id: lobbyId })
         console.log(event.target.presidentSelect.value, " is president")
         
     }
